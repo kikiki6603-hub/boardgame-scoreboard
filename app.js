@@ -17,6 +17,8 @@
   var modalFootEl = document.getElementById('modalFoot');
 
   var STORE_KEY = 'boardgame-scoreboard-v1';
+  var UNIFIED_MIN_PLAYERS = 2;
+  var UNIFIED_MAX_PLAYERS = 20;
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -232,7 +234,7 @@
 
     /* --- 통합 --- */
     if (d.unified && Array.isArray(d.unified.players)) {
-      var uPlayers = d.unified.players.map(normalizePlayer).filter(Boolean).slice(0, 10);
+      var uPlayers = d.unified.players.map(normalizePlayer).filter(Boolean).slice(0, UNIFIED_MAX_PLAYERS);
       if (uPlayers.length >= 2) {
         fresh.unified.players = uPlayers;
         var uIds = uPlayers.map(function (p) { return p.id; });
@@ -1359,7 +1361,7 @@
     var playerChips = u.players.map(function (p) {
       return '<span class="p-chip">' +
         '<button type="button" class="name" data-act="rename" data-kind="unified" data-pid="' + p.id + '">' + esc(p.name) + '</button>' +
-        (u.players.length > 2
+        (u.players.length > UNIFIED_MIN_PLAYERS
           ? '<button type="button" class="x" data-act="unified-remove" data-pid="' + p.id + '" aria-label="' + esc(p.name) + ' 삭제">✕</button>'
           : '') +
         '</span>';
@@ -1425,13 +1427,13 @@
       '</section>' +
 
       '<div class="card">' +
-      '<div class="card-head"><h2>👥 플레이어</h2><span class="hint">' + u.players.length + '명 (2~10명) · 이름을 눌러 수정</span></div>' +
+      '<div class="card-head"><h2>👥 플레이어</h2><span class="hint">' + u.players.length + '명 (' + UNIFIED_MIN_PLAYERS + '~' + UNIFIED_MAX_PLAYERS + '명) · 이름을 눌러 수정</span></div>' +
       '<div class="field" style="margin-bottom:10px"><span class="lbl">인원</span>' +
-      stepper({ value: u.players.length, min: 2, max: 10, act: 'unified-count', label: '플레이어 인원' }) +
+      stepper({ value: u.players.length, min: UNIFIED_MIN_PLAYERS, max: UNIFIED_MAX_PLAYERS, act: 'unified-count', label: '플레이어 인원' }) +
       '</div>' +
       '<div class="player-chips">' + playerChips + '</div>' +
       '<div class="row-actions">' +
-      '<button type="button" class="btn" data-act="unified-add"' + (u.players.length >= 10 ? ' disabled' : '') + '>+ 플레이어 추가</button>' +
+      '<button type="button" class="btn" data-act="unified-add"' + (u.players.length >= UNIFIED_MAX_PLAYERS ? ' disabled' : '') + '>+ 플레이어 추가</button>' +
       '</div>' +
       '</div>' +
 
@@ -1937,7 +1939,7 @@
       /* --- 통합 --- */
       case 'unified-count': {
         var uu2 = state.unified;
-        var target = clampInt(uu2.players.length + Number(d.d), 2, 10, uu2.players.length);
+        var target = clampInt(uu2.players.length + Number(d.d), UNIFIED_MIN_PLAYERS, UNIFIED_MAX_PLAYERS, uu2.players.length);
         if (target === uu2.players.length) break;
         if (target > uu2.players.length) {
           var names0 = uu2.players.map(function (p) { return p.name; });
@@ -1973,7 +1975,7 @@
       }
       case 'unified-add': {
         var u = state.unified;
-        if (u.players.length >= 10) break;
+        if (u.players.length >= UNIFIED_MAX_PLAYERS) break;
         var names = u.players.map(function (p) { return p.name; });
         var i2 = 1;
         while (names.indexOf('플레이어 ' + i2) >= 0) i2++;
@@ -1985,7 +1987,7 @@
       }
       case 'unified-remove': {
         var u2 = state.unified;
-        if (u2.players.length <= 2) break;
+        if (u2.players.length <= UNIFIED_MIN_PLAYERS) break;
         var victim2 = u2.players.filter(function (p) { return p.id === d.pid; })[0];
         if (!victim2) break;
         confirmModal({
