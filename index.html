@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2740">
+<meta name="description" content="스컬킹 · 마이티 · 티츄 · 통합 점수 계산기. 보드게임 모임에서 바로 쓰는 모바일 점수판.">
+<title>게임 점수판 · 스컬킹 · 마이티 · 티츄</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app app-top">
+  <div class="topbar">
+    <button class="brand" type="button" data-act="home" aria-label="홈으로">
+      <span class="brand-mark">🎲</span>
+      <span class="brand-text">
+        <strong>게임 점수판</strong>
+        <span>스컬킹 · 마이티 · 티츄 · 통합</span>
+      </span>
+    </button>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="게임 선택">
+  <div class="tabs-inner" id="tabs"></div>
+</nav>
+
+<div class="app">
+  <main id="app"></main>
+
+  <p class="footer">
+    입력한 점수는 이 브라우저에 자동으로 저장됩니다.<br>
+    같은 기기에서 다시 열면 이어서 기록할 수 있어요.
+  </p>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="대화 상자">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">제목</h3>
+      <button class="icon-btn" type="button" data-act="modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
