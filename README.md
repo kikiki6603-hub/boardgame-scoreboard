@@ -14,6 +14,24 @@
 
 세 파일을 **같은 폴더에** 올려야 합니다. 외부 라이브러리나 CDN을 쓰지 않아 오프라인에서도 열리고, 서버도 필요 없습니다(정적 파일).
 
+## 방문자 통계
+
+가입이 필요 없는 무료 카운터 [abacus.jasoncameron.dev](https://abacus.jasoncameron.dev)를 씁니다. 페이지 아래쪽에 `👀 조회 12 · 방문자 3` 처럼 작게 한 줄로 표시됩니다.
+
+| 항목 | 규칙 |
+| --- | --- |
+| 조회수 (`views`) | 페이지를 열 때마다 1 증가 (같은 페이지 안에서 탭을 바꾸거나 다시 그릴 때는 늘지 않음) |
+| 방문자 (`visitors`) | 그 브라우저에서 처음 열었을 때만 1 증가 (`localStorage`의 `boardgame-scoreboard-visited`) |
+
+숫자를 바로 확인하려면 (인증·가입 불필요):
+
+```bash
+curl -s https://abacus.jasoncameron.dev/get/jungyusia7-gamescore/views
+curl -s https://abacus.jasoncameron.dev/get/jungyusia7-gamescore/visitors
+```
+
+카운터 서버가 막히거나 응답이 없으면 통계 줄만 숨고 점수판은 그대로 동작합니다.
+
 ## 로컬에서 열기
 
 `index.html`을 브라우저로 열면 바로 동작합니다. 로컬 서버로 볼 때는 폴더에서

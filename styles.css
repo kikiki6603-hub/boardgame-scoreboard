@@ -1641,6 +1641,19 @@ table.score-table {
   line-height: 1.7;
 }
 
+/* 방문자 통계 — 눈에 띄지 않게 한 줄 */
+.footer-stats {
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.2px;
+  color: #a0a9bd;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer-stats[hidden] {
+  display: none;
+}
+
 /* ---------- 반응형 ---------- */
 
 @media (max-width: 560px) {

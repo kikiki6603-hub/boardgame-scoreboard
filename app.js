@@ -2129,6 +2129,139 @@
     }
   });
 
+  /* ------------------------------------------------------------
+     방문자 통계 — abacus.jasoncameron.dev (가입 없는 무료 카운터)
+       · 조회수(views)   : 페이지를 열 때 1회만 1 증가
+       · 방문자(visitors): 이 브라우저에서 처음 열었을 때만 1 증가
+     현재 숫자 보기(누구나, 인증 불필요):
+       https://abacus.jasoncameron.dev/get/jungyusia7-gamescore/views
+       https://abacus.jasoncameron.dev/get/jungyusia7-gamescore/visitors
+  ------------------------------------------------------------ */
+
+  var STATS_BASE = 'https://abacus.jasoncameron.dev';
+  var STATS_NS = 'jungyusia7-gamescore';
+  var VISIT_FLAG = 'boardgame-scoreboard-visited';
+  var STATS_CACHE = 'boardgame-scoreboard-stats';
+  var statsEl = document.getElementById('stats');
+  var statsState = { views: null, visitors: null };
+  var statsStarted = false;
+
+  function statsNum(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return String(value);
+    try {
+      return n.toLocaleString('ko-KR');
+    } catch (e) {
+      return String(n);
+    }
+  }
+
+  /* 마지막으로 본 숫자를 브라우저에 남겨 두고, 서버 응답이 없을 때 대신 보여 줍니다. */
+  function readStatsCache() {
+    try {
+      var raw = localStorage.getItem(STATS_CACHE);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (data && isFinite(Number(data.views))) statsState.views = Number(data.views);
+      if (data && isFinite(Number(data.visitors))) statsState.visitors = Number(data.visitors);
+    } catch (e) {
+      /* 값이 깨져 있으면 그냥 무시합니다. */
+    }
+  }
+
+  function writeStatsCache() {
+    try {
+      localStorage.setItem(STATS_CACHE, JSON.stringify({
+        views: statsState.views,
+        visitors: statsState.visitors
+      }));
+    } catch (e) {}
+  }
+
+  function drawStats() {
+    if (!statsEl) return;
+    var parts = [];
+    if (statsState.views != null) parts.push('👀 조회 ' + statsNum(statsState.views));
+    if (statsState.visitors != null) parts.push('방문자 ' + statsNum(statsState.visitors));
+    if (!parts.length) {
+      statsEl.hidden = true;
+      statsEl.textContent = '';
+      return;
+    }
+    statsEl.textContent = parts.join(' · ');
+    statsEl.hidden = false;
+  }
+
+  /* mode: 'hit' = 1 증가 후 값, 'get' = 현재 값만
+     분당 요청 제한(레이트 리밋)에 걸리면 잠깐 쉬었다가 한 번만 다시 시도합니다. */
+  function statsRequest(key, mode, tries) {
+    tries = tries || 0;
+    if (typeof fetch !== 'function' || !window.Promise) return Promise.reject(new Error('unsupported'));
+    return fetch(STATS_BASE + '/' + mode + '/' + STATS_NS + '/' + key, {
+      method: 'GET',
+      mode: 'cors',
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer'
+    }).then(function (res) {
+      if (res.status === 429 && tries < 1) {
+        return new Promise(function (resolve) { setTimeout(resolve, 1500); }).then(function () {
+          return statsRequest(key, mode, tries + 1);
+        });
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || typeof data !== 'object') throw new Error('bad payload');
+      var v = Number(data.value);
+      if (!isFinite(v) || v < 0) throw new Error('bad payload');
+      return v;
+    });
+  }
+
+  function hasVisitFlag() {
+    try {
+      return localStorage.getItem(VISIT_FLAG) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setVisitFlag() {
+    try {
+      localStorage.setItem(VISIT_FLAG, '1');
+    } catch (e) {
+      /* 저장이 막힌 환경에서는 매번 방문자로 집계될 수 있습니다. */
+    }
+  }
+
+  function countVisit() {
+    if (statsStarted) return;
+    statsStarted = true;
+
+    readStatsCache();
+    drawStats();
+
+    /* 조회수: 이 페이지를 열 때 한 번 (탭 전환·다시 그리기에서는 늘지 않음) */
+    statsRequest('views', 'hit').then(function (v) {
+      statsState.views = v;
+      writeStatsCache();
+      drawStats();
+    }).catch(function () {
+      /* 통계 서버가 막혀 있어도 점수판은 그대로 동작합니다. */
+    });
+
+    /* 방문자: 이 브라우저 첫 방문에만 증가 */
+    var isNew = !hasVisitFlag();
+    statsRequest('visitors', isNew ? 'hit' : 'get').then(function (v) {
+      if (isNew) setVisitFlag();
+      statsState.visitors = v;
+      writeStatsCache();
+      drawStats();
+    }).catch(function () {});
+  }
+
   /* 시작 */
   render();
+  countVisit();
 })();
