@@ -1,5 +1,7 @@
 # 🎲 게임 점수판
 
+**🔗 바로 쓰기: <https://kikiki6603-hub.github.io/boardgame-scoreboard/>**
+
 보드게임 모임에서 바로 쓰는 점수 계산기 웹앱입니다. **스컬킹 · 마이티 · 티츄 · 통합 계산기** 네 가지를 한 페이지에서 씁니다.
 
 ## 파일
@@ -24,9 +26,11 @@ python3 -m http.server 8000
 
 ## GitHub Pages에 올리기
 
-1. 이 폴더의 세 파일을 저장소 루트(또는 `docs/`)에 커밋합니다.
-2. 저장소 **Settings → Pages**에서 Source를 `Deploy from a branch`, 브랜치를 `main`, 폴더를 `/ (root)`(또는 `/docs`)로 지정합니다.
-3. 잠시 뒤 `https://<아이디>.github.io/<저장소>/` 주소로 누구나 접속할 수 있습니다.
+1. 이 폴더의 세 파일을 저장소 루트에 커밋합니다.
+2. `main` 브랜치를 `gh-pages` 브랜치에도 반영합니다 (`git branch -f gh-pages main && git push origin main gh-pages`).
+3. GitHub Pages가 `gh-pages` 브랜치 루트를 배포하도록 설정돼 있으면, 잠시 뒤 `https://<아이디>.github.io/<저장소>/` 주소로 접속됩니다.
+
+수정 내용을 올릴 때는 `main`과 `gh-pages` 두 브랜치에 함께 푸시하면 1~2분 안에 사이트에 반영됩니다.
 
 ## 점수 규칙
 
