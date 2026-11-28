@@ -26,8 +26,8 @@
 숫자를 바로 확인하려면 (인증·가입 불필요):
 
 ```bash
-curl -s https://abacus.jasoncameron.dev/get/jungyusia7-gamescore/views
-curl -s https://abacus.jasoncameron.dev/get/jungyusia7-gamescore/visitors
+curl -s https://abacus.jasoncameron.dev/get/jungyusia7-scoreboard/views
+curl -s https://abacus.jasoncameron.dev/get/jungyusia7-scoreboard/visitors
 ```
 
 카운터 서버가 막히거나 응답이 없으면 통계 줄만 숨고 점수판은 그대로 동작합니다.

@@ -2134,12 +2134,12 @@
        · 조회수(views)   : 페이지를 열 때 1회만 1 증가
        · 방문자(visitors): 이 브라우저에서 처음 열었을 때만 1 증가
      현재 숫자 보기(누구나, 인증 불필요):
-       https://abacus.jasoncameron.dev/get/jungyusia7-gamescore/views
-       https://abacus.jasoncameron.dev/get/jungyusia7-gamescore/visitors
+       https://abacus.jasoncameron.dev/get/jungyusia7-scoreboard/views
+       https://abacus.jasoncameron.dev/get/jungyusia7-scoreboard/visitors
   ------------------------------------------------------------ */
 
   var STATS_BASE = 'https://abacus.jasoncameron.dev';
-  var STATS_NS = 'jungyusia7-gamescore';
+  var STATS_NS = 'jungyusia7-scoreboard';
   var VISIT_FLAG = 'boardgame-scoreboard-visited';
   var STATS_CACHE = 'boardgame-scoreboard-stats';
   var statsEl = document.getElementById('stats');
@@ -2156,14 +2156,20 @@
     }
   }
 
-  /* 마지막으로 본 숫자를 브라우저에 남겨 두고, 서버 응답이 없을 때 대신 보여 줍니다. */
+  /* 마지막으로 본 숫자를 브라우저에 남겨 두고, 서버 응답이 없을 때 대신 보여 줍니다.
+     방문자 수는 10분 안에 받아 둔 값을 재사용해 요청을 아낍니다(레이트 리밋 30회/10초). */
+  var VISITORS_TTL = 10 * 60 * 1000;
+  var statsVisitorsAt = 0;
+
   function readStatsCache() {
     try {
       var raw = localStorage.getItem(STATS_CACHE);
       if (!raw) return;
       var data = JSON.parse(raw);
-      if (data && isFinite(Number(data.views))) statsState.views = Number(data.views);
-      if (data && isFinite(Number(data.visitors))) statsState.visitors = Number(data.visitors);
+      if (!data) return;
+      if (isFinite(Number(data.views))) statsState.views = Number(data.views);
+      if (isFinite(Number(data.visitors))) statsState.visitors = Number(data.visitors);
+      if (isFinite(Number(data.visitorsAt))) statsVisitorsAt = Number(data.visitorsAt);
     } catch (e) {
       /* 값이 깨져 있으면 그냥 무시합니다. */
     }
@@ -2173,7 +2179,8 @@
     try {
       localStorage.setItem(STATS_CACHE, JSON.stringify({
         views: statsState.views,
-        visitors: statsState.visitors
+        visitors: statsState.visitors,
+        visitorsAt: statsVisitorsAt
       }));
     } catch (e) {}
   }
@@ -2193,7 +2200,7 @@
   }
 
   /* mode: 'hit' = 1 증가 후 값, 'get' = 현재 값만
-     분당 요청 제한(레이트 리밋)에 걸리면 잠깐 쉬었다가 한 번만 다시 시도합니다. */
+     요청 제한(30회/10초)에 걸리면 잠깐 쉬었다가 한 번만 다시 시도합니다. */
   function statsRequest(key, mode, tries) {
     tries = tries || 0;
     if (typeof fetch !== 'function' || !window.Promise) return Promise.reject(new Error('unsupported'));
@@ -2204,8 +2211,8 @@
       credentials: 'omit',
       referrerPolicy: 'no-referrer'
     }).then(function (res) {
-      if (res.status === 429 && tries < 1) {
-        return new Promise(function (resolve) { setTimeout(resolve, 1500); }).then(function () {
+      if (res.status === 429 && tries < 2) {
+        return new Promise(function (resolve) { setTimeout(resolve, tries === 0 ? 1200 : 2500); }).then(function () {
           return statsRequest(key, mode, tries + 1);
         });
       }
@@ -2251,11 +2258,14 @@
       /* 통계 서버가 막혀 있어도 점수판은 그대로 동작합니다. */
     });
 
-    /* 방문자: 이 브라우저 첫 방문에만 증가 */
+    /* 방문자: 이 브라우저 첫 방문에만 증가. 이미 집계된 브라우저는 10분 안에 받아 둔 값을 그대로 씁니다. */
     var isNew = !hasVisitFlag();
+    if (!isNew && statsState.visitors != null && (Date.now() - statsVisitorsAt) < VISITORS_TTL) return;
+
     statsRequest('visitors', isNew ? 'hit' : 'get').then(function (v) {
       if (isNew) setVisitFlag();
       statsState.visitors = v;
+      statsVisitorsAt = Date.now();
       writeStatsCache();
       drawStats();
     }).catch(function () {});
